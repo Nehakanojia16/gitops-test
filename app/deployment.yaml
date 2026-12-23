@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: result-service
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels: {app: result-service}
   template:
