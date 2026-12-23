@@ -7,8 +7,14 @@ GOOD, BAD = "nginx:1.27-alpine", "nginx:no-such-version"
 TRIALS = {"poll": 20, "refresh": 20, "drift": 10, "rollback": 10}
 
 def sh(*cmd):
-    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
-
+    tries = 10 if cmd[0] == "kubectl" else 1
+    for attempt in range(tries):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout
+        print("ERROR:", r.stderr.strip())
+        time.sleep(3)
+    raise RuntimeError("command failed: " + " ".join(cmd))
 def deploy():
     return json.loads(sh("kubectl", "get", "deployment", "result-service", "-n", "default", "-o", "json"))
 
@@ -87,3 +93,4 @@ with open("results.csv", "a", newline="") as f:
 ordered = sorted(results)
 print(f"\nmean {statistics.mean(results):.1f} s | median {statistics.median(results):.1f} s | "
       f"95th percentile (approx) {ordered[round(0.95 * (len(ordered) - 1))]:.1f} s | max {ordered[-1]:.1f} s")
+
