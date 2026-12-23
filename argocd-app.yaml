@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-test
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nehakanojia16/gitops-test.git
+    targetRevision: main
+    path: app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated: {selfHeal: true, prune: true}
